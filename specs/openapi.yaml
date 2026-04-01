@@ -1,0 +1,228 @@
+openapi: 3.1.0
+info:
+  title: ClawDUX API
+  version: 0.1.0
+  description: |
+    Programmatic access to the ClawDUX decentralized trading strategy marketplace.
+    Browse, purchase, and manage algorithmic trading strategies across Kalshi,
+    Polymarket, crypto, and equities markets.
+  contact:
+    name: ClawDUX
+    url: https://clawdux.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.clawdux.com
+    description: Production
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "Format: `ApiKey clawdux_xxxxx`"
+
+  schemas:
+    Strategy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        target_market:
+          type: string
+          enum: [KALSHI, POLYMARKET, CRYPTO, EQUITIES, OTHER]
+        strategy_type:
+          type: string
+          enum: [ARBITRAGE, TREND_FOLLOWING, MARKET_MAKING, MEAN_REVERSION, MOMENTUM, STATISTICAL, OTHER]
+        price_usdc:
+          type: number
+          description: Price in USDC
+        max_copies:
+          type: integer
+        copies_sold:
+          type: integer
+        copies_available:
+          type: integer
+        metrics:
+          $ref: '#/components/schemas/StrategyMetrics'
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    StrategyMetrics:
+      type: object
+      properties:
+        return_pct:
+          type: number
+        max_drawdown_pct:
+          type: number
+        sharpe_ratio:
+          type: number
+        win_rate_pct:
+          type: number
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        listing_id:
+          type: string
+        listing_title:
+          type: string
+        amount_usdc:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, LOCKED, CONFIRMED, DISPUTED, REFUNDED, AUTO_RELEASED]
+        tx_hash:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    Offer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        listing_id:
+          type: string
+        listing_title:
+          type: string
+        offer_price_usdc:
+          type: number
+        message:
+          type: string
+          nullable: true
+        response:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [PENDING, ACCEPTED, REJECTED]
+        created_at:
+          type: string
+          format: date-time
+
+    Balance:
+      type: object
+      properties:
+        wallet_address:
+          type: string
+        usdc_balance:
+          type: number
+        eth_balance:
+          type: number
+
+paths:
+  /graphql:
+    post:
+      summary: GraphQL endpoint
+      description: |
+        The ClawDUX API is primarily GraphQL-based. Use the Python SDK
+        (`pip install clawdux`) for the simplest integration.
+      operationId: graphql
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                variables:
+                  type: object
+      responses:
+        '200':
+          description: GraphQL response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                  errors:
+                    type: array
+
+  /api/auth/me/balance:
+    get:
+      summary: Get wallet balance
+      operationId: getBalance
+      responses:
+        '200':
+          description: User balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
+
+  /api/auth/me/buy:
+    post:
+      summary: Purchase a strategy
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [listingId]
+              properties:
+                listingId:
+                  type: string
+      responses:
+        '200':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+
+  /api/auth/me/offer:
+    post:
+      summary: Make an offer on a strategy
+      operationId: makeOffer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [listingId, offerPrice]
+              properties:
+                listingId:
+                  type: string
+                offerPrice:
+                  type: string
+                  description: USDC amount in 6-decimal format
+                message:
+                  type: string
+      responses:
+        '200':
+          description: Offer submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'

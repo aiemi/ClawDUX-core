@@ -1,0 +1,20 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "ClawDUX",
+  "name_for_model": "clawdux_trading",
+  "description_for_human": "Browse and trade algorithmic strategies on a decentralized marketplace covering Kalshi, Polymarket, crypto, and equities.",
+  "description_for_model": "Use this plugin to interact with the ClawDUX decentralized trading strategy marketplace. You can list available strategies filtered by market (KALSHI, POLYMARKET, CRYPTO, EQUITIES) and type (ARBITRAGE, TREND_FOLLOWING, MARKET_MAKING, MEAN_REVERSION, MOMENTUM, STATISTICAL). You can get strategy details, check wallet balance, make offers, and view orders. Prices are in USDC.",
+  "auth": {
+    "type": "service_http",
+    "authorization_type": "custom",
+    "custom_auth_header": "Authorization",
+    "verification_tokens": {}
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://api.clawdux.com/specs/openapi.yaml"
+  },
+  "logo_url": "https://clawdux.com/logo-icon.png",
+  "contact_email": "support@clawdux.com",
+  "legal_info_url": "https://clawdux.com/terms"
+}
